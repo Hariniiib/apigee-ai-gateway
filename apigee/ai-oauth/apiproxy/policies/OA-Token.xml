@@ -1,0 +1,3 @@
+<OAuthV2 name="OA-Token">
+<Operation>GenerateAccessToken</Operation><ExpiresIn>1800000</ExpiresIn><SupportedGrantTypes><GrantType>client_credentials</GrantType></SupportedGrantTypes><GrantType>request.formparam.grant_type</GrantType><GenerateResponse enabled="true"/>
+</OAuthV2>

@@ -1,0 +1,3 @@
+<SpikeArrest name="SA-Token">
+<Rate>60pm</Rate><UseEffectiveCount>true</UseEffectiveCount>
+</SpikeArrest>

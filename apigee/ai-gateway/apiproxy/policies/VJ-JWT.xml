@@ -1,0 +1,3 @@
+<VerifyJWT name="VJ-JWT">
+<Algorithm>HS256</Algorithm><SecretKey><Value ref="private.jwt.secret"/></SecretKey><Issuer>ai-demo-issuer</Issuer><Audience>ai-gateway</Audience>
+</VerifyJWT>

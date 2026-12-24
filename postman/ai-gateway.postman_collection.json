@@ -1,0 +1,150 @@
+{
+ "info": {
+  "name": "AI Gateway",
+  "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+ },
+ "item": [
+  {
+   "name": "1 Get token",
+   "request": {
+    "method": "POST",
+    "url": "{{host}}/oauth/token",
+    "header": [],
+    "body": {
+     "mode": "urlencoded",
+     "urlencoded": [
+      {
+       "key": "grant_type",
+       "value": "client_credentials"
+      }
+     ]
+    },
+    "auth": {
+     "type": "basic",
+     "basic": [
+      {
+       "key": "username",
+       "value": "{{client_id}}"
+      },
+      {
+       "key": "password",
+       "value": "{{client_secret}}"
+      }
+     ]
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.collectionVariables.set('token', pm.response.json().access_token);"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "2 Chat OAuth",
+   "request": {
+    "method": "POST",
+    "url": "{{host}}/ai/v1/chat",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     }
+    ],
+    "body": {
+     "mode": "raw",
+     "raw": "{\"question\":\"What is an API gateway?\",\"model\":\"mock\"}"
+    }
+   }
+  },
+  {
+   "name": "3 Chat API key",
+   "request": {
+    "method": "POST",
+    "url": "{{host}}/ai/v1/partner/chat",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     },
+     {
+      "key": "x-api-key",
+      "value": "{{client_id}}"
+     }
+    ],
+    "body": {
+     "mode": "raw",
+     "raw": "{\"question\":\"What is an API gateway?\",\"model\":\"mock\"}"
+    }
+   }
+  },
+  {
+   "name": "4 Chat JWT",
+   "request": {
+    "method": "POST",
+    "url": "{{host}}/ai/v1/jwt/chat",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{jwt}}"
+     }
+    ],
+    "body": {
+     "mode": "raw",
+     "raw": "{\"question\":\"What is an API gateway?\",\"model\":\"mock\"}"
+    }
+   }
+  },
+  {
+   "name": "5 No credentials (expect 401)",
+   "request": {
+    "method": "POST",
+    "url": "{{host}}/ai/v1/chat",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "body": {
+     "mode": "raw",
+     "raw": "{\"question\":\"What is an API gateway?\",\"model\":\"mock\"}"
+    }
+   }
+  }
+ ],
+ "variable": [
+  {
+   "key": "host",
+   "value": ""
+  },
+  {
+   "key": "client_id",
+   "value": ""
+  },
+  {
+   "key": "client_secret",
+   "value": ""
+  },
+  {
+   "key": "token",
+   "value": ""
+  },
+  {
+   "key": "jwt",
+   "value": ""
+  }
+ ]
+}

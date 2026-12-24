@@ -1,0 +1,5 @@
+<AssignMessage name="AM-Backend">
+<Remove><Headers><Header name="Authorization"/><Header name="x-api-key"/></Headers></Remove>
+<Set><Headers><Header name="x-backend-key">{private.backend.key}</Header><Header name="x-request-id">{messageid}</Header><Header name="Content-Type">application/json</Header></Headers></Set>
+<AssignVariable><Name>target.copy.pathsuffix</Name><Value>false</Value></AssignVariable>
+</AssignMessage>

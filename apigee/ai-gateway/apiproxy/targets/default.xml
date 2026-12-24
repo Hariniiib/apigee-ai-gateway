@@ -1,0 +1,1 @@
+<TargetEndpoint name="default"><HTTPTargetConnection><SSLInfo><Enabled>true</Enabled><Enforce>true</Enforce></SSLInfo><Properties><Property name="io.timeout.millis">50000</Property></Properties><URL>__BACKEND_URL__/v1/chat</URL></HTTPTargetConnection></TargetEndpoint>

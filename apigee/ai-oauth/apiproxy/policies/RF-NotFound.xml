@@ -1,0 +1,3 @@
+<RaiseFault name="RF-NotFound">
+<FaultResponse><Set><StatusCode>404</StatusCode></Set></FaultResponse>
+</RaiseFault>

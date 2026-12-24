@@ -1,0 +1,35 @@
+openapi: 3.0.3
+info: {title: Enterprise AI Gateway, version: 1.0.0}
+servers: [{url: "https://YOUR_APIGEE_HOST"}]
+paths:
+  /oauth/token:
+    post:
+      summary: Client credentials token
+      security: [{basic: []}]
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema: {type: object, properties: {grant_type: {type: string, enum: [client_credentials]}}}
+      responses: {"200": {description: Access token}, "401": {description: Bad credentials}}
+  /ai/v1/chat:
+    post: {summary: Chat with OAuth, security: [{bearer: []}], requestBody: {$ref: "#/components/requestBodies/Chat"}, responses: &r {"200": {description: Answer}, "400": {description: Bad input}, "401": {description: Unauthorized}, "429": {description: Rate or quota exceeded}}}
+  /ai/v1/partner/chat:
+    post: {summary: Chat with API key, security: [{apiKey: []}], requestBody: {$ref: "#/components/requestBodies/Chat"}, responses: *r}
+  /ai/v1/jwt/chat:
+    post: {summary: Chat with JWT, security: [{bearer: []}], requestBody: {$ref: "#/components/requestBodies/Chat"}, responses: *r}
+components:
+  securitySchemes:
+    basic: {type: http, scheme: basic}
+    bearer: {type: http, scheme: bearer}
+    apiKey: {type: apiKey, in: header, name: x-api-key}
+  requestBodies:
+    Chat:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [question]
+            properties:
+              question: {type: string, maxLength: 4000}
+              model: {type: string, enum: [mock, gemini, third_party, custom]}

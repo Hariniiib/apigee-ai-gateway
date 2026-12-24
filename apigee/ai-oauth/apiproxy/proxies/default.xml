@@ -1,0 +1,5 @@
+<ProxyEndpoint name="default">
+<PreFlow><Request><Step><Name>RF-NotFound</Name><Condition>request.verb != "POST" or proxy.pathsuffix != "/token"</Condition></Step><Step><Name>SA-Token</Name></Step><Step><Name>OA-Token</Name></Step></Request><Response></Response></PreFlow>
+<HTTPProxyConnection><BasePath>/oauth</BasePath></HTTPProxyConnection>
+<RouteRule name="default"></RouteRule>
+</ProxyEndpoint>

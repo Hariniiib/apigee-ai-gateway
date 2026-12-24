@@ -1,0 +1,3 @@
+<SpikeArrest name="SA-Spike">
+<Identifier ref="caller.id"/><Rate>30pm</Rate><UseEffectiveCount>true</UseEffectiveCount>
+</SpikeArrest>

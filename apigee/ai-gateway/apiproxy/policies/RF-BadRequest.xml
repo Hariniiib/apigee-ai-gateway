@@ -1,0 +1,3 @@
+<RaiseFault name="RF-BadRequest">
+<FaultResponse><Set><StatusCode>400</StatusCode><Payload contentType="application/json">{"error":"question is required (max 4000 characters)"}</Payload></Set></FaultResponse>
+</RaiseFault>

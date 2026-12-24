@@ -1,0 +1,3 @@
+<AssignMessage name="AM-CallerOAuth">
+<AssignVariable><Name>caller.id</Name><Ref>client_id</Ref></AssignVariable>
+</AssignMessage>

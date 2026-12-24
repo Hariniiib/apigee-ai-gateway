@@ -1,0 +1,3 @@
+<AssignMessage name="AM-CallerJwt">
+<AssignVariable><Name>caller.id</Name><Ref>jwt.VJ-JWT.claim.subject</Ref></AssignVariable>
+</AssignMessage>

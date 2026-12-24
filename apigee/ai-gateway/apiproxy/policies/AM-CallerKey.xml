@@ -1,0 +1,3 @@
+<AssignMessage name="AM-CallerKey">
+<AssignVariable><Name>caller.id</Name><Ref>verifyapikey.VK-ApiKey.client_id</Ref></AssignVariable>
+</AssignMessage>

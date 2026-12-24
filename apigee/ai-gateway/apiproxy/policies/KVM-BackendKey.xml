@@ -1,0 +1,3 @@
+<KeyValueMapOperations name="KVM-BackendKey" mapIdentifier="ai-secrets">
+<Scope>environment</Scope><Get assignTo="private.backend.key"><Key><Parameter>backend_key</Parameter></Key></Get>
+</KeyValueMapOperations>
