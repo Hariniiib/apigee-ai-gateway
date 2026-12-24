@@ -1,58 +1,346 @@
-# Enterprise AI API Gateway (Apigee X)
+# Enterprise AI API Gateway | Google Apigee X, FastAPI & LLM Integration
 
-Client -> Apigee X (auth, spike arrest, quota, transforms) -> FastAPI on Cloud Run -> Gemini / third-party LLM / custom service
+A security-focused AI API Gateway project designed to demonstrate enterprise API management concepts, secure access control, traffic governance, and multi-provider Large Language Model (LLM) integration.
 
-## Part A: run the backend locally (no cloud account)
-Needs Docker Desktop (running) and Python 3.10+. In the project folder:
+Built with **Google Apigee X, Python, FastAPI, Docker, and JavaScript**, the project combines API gateway policy configurations with a lightweight backend supporting multiple LLM provider integrations.
 
-    docker compose up --build -d
-    python scripts/test_client.py local
+## Project Overview
 
-Docs UI: http://localhost:8080/docs . `gemini` returns 503 until you copy `.env.example` to `.env`,
-add GEMINI_API_KEY and run `docker compose up -d` again.
+The gateway is designed to act as a centralized entry point between client applications and AI backend services.
 
-Without Docker: `cd backend`, `pip install -r requirements.txt`, `uvicorn app.main:app --port 8080`
-(this way `.env` is not read; set variables in the terminal).
+It provides configurations for multiple authentication mechanisms, traffic management, request validation, and request/response transformation while keeping backend credentials separate from client-facing requests.
 
-## Part B: deploy to Google Cloud
-Needs gcloud CLI, a project, and an Apigee X organisation with external access
-(an evaluation org works for a limited time; provisioning takes a while; check billing terms first).
+### Architecture
 
-Windows PowerShell (on Mac/Linux use `export NAME=value`):
+```text
+                 Client Application
+                         |
+                         v
+                Google Apigee X
+                         |
+          +--------------+--------------+
+          |              |              |
+       OAuth 2.0      API Key          JWT
+          |              |              |
+          +--------------+--------------+
+                         |
+                  Traffic Control
+                         |
+              +----------+----------+
+              |                     |
+          Spike Arrest          Quota Limit
+              |                     |
+              +----------+----------+
+                         |
+                Request Validation
+                         |
+               Request Transformation
+                         |
+                         v
+                  FastAPI Backend
+                         |
+             +-----------+-----------+
+             |           |           |
+           Gemini    Custom API   Mock Provider
+             |           |           |
+             +-----------+-----------+
+                         |
+                 Response Processing
+                         |
+                  Client Response
+```
 
-    gcloud auth login
-    gcloud config set project YOUR_PROJECT_ID
-    gcloud services enable run.googleapis.com cloudbuild.googleapis.com apigee.googleapis.com
+*Architecture represents the intended deployment design. Apigee X and Google Cloud deployment have not yet been executed.*
 
-    $env:BACKEND_KEY = python -c "import secrets;print(secrets.token_hex(32))"
-    $env:JWT_SECRET  = python -c "import secrets;print(secrets.token_hex(32))"
+## Key Features
 
-    gcloud run deploy ai-backend --source backend --region asia-south1 --allow-unauthenticated --set-env-vars "BACKEND_KEY=$env:BACKEND_KEY,GEMINI_API_KEY=YOUR_KEY"
+### 1. API Security and Authentication
 
-    $env:APIGEE_ORG = "YOUR_PROJECT_ID"
-    $env:APIGEE_ENV = "eval"
-    $env:BACKEND_URL = "https://THE_URL_PRINTED_BY_CLOUD_RUN"
-    python scripts/deploy.py
-    python scripts/test_client.py https://YOUR_APIGEE_HOSTNAME
+The project includes Apigee policy configurations for three authentication approaches:
 
-Find the hostname under Apigee > Management > Environments > Environment groups.
-Wait an hour or call slowly if you use up the 20 requests/hour quota.
-Cloud Run is public here, protected by the shared key. For production use IAM auth and Secret Manager.
+- **OAuth 2.0:** Access-token verification for protected API access.
+- **API Key:** API key validation for partner-facing endpoints.
+- **JWT:** JSON Web Token verification using HMAC-based signing.
 
-## Postman
-Import `postman/ai-gateway.postman_collection.json`. Set host, client_id, client_secret
-(from `.secrets.json`) and jwt (`python scripts/make_jwt.py`, valid 15 minutes).
+Additional security configurations include:
 
-## Monitoring
-Apigee > Analytics: traffic, errors, latency. Use the Debug tab to trace each policy.
-Cloud Run logs: JSON lines with request_id, provider, latency_ms.
+- Backend credential injection through Apigee.
+- Removal of client-facing authentication headers before forwarding requests.
+- Encrypted Key Value Map (KVM) configurations for backend credentials and JWT secrets.
+- Backend-side API key validation to restrict direct unauthorized access.
+
+### 2. API Traffic Management
+
+Apigee policy configurations demonstrate:
+
+- Spike Arrest for controlling sudden traffic bursts.
+- Quota enforcement for limiting API consumption.
+- Per-caller traffic control.
+- HTTP error handling for invalid requests and unsupported paths.
+
+Configured example limits:
+
+| Policy | Configuration |
+|---|---|
+| Spike Arrest | 30 requests/minute |
+| Quota | 20 requests/hour |
+
+### 3. Request and Response Transformation
+
+JavaScript policies demonstrate how API gateway transformations can:
+
+- Validate incoming JSON payloads.
+- Extract and normalize request parameters.
+- Transform client requests into backend-compatible formats.
+- Process backend responses into a consistent API response structure.
+- Handle invalid requests through structured error responses.
+
+### 4. Multi-Provider LLM Backend
+
+The FastAPI backend supports a provider-based integration design.
+
+| Provider | Purpose |
+|---|---|
+| Mock | Local testing without external API credentials |
+| Gemini | Google Gemini integration |
+| Custom | Integration with a configurable external LLM service |
+
+The mock provider allows the backend workflow to be tested without incurring external API costs.
+
+## Technology Stack
+
+| Category | Technologies |
+|---|---|
+| API Management | Google Apigee X |
+| Backend | Python, FastAPI |
+| Programming Languages | Python, JavaScript |
+| Authentication | OAuth 2.0, API Key, JWT |
+| Gateway Policies | VerifyJWT, VerifyAPIKey, OAuthV2, Quota, SpikeArrest |
+| API Integration | REST APIs, JSON |
+| Containerization | Docker, Docker Compose |
+| API Documentation | OpenAPI, Swagger UI |
+| API Testing | Postman, Python |
+| Version Control | Git, GitHub |
+| CI/CD | GitHub Actions |
+
+## Project Structure
+
+```text
+apigee-ai-gateway/
+│
+├── apigee/
+│   ├── ai-gateway/
+│   │   └── apiproxy/
+│   │       ├── policies/
+│   │       ├── proxies/
+│   │       ├── resources/
+│   │       └── targets/
+│   │
+│   └── ai-oauth/
+│       └── apiproxy/
+│           ├── policies/
+│           └── proxies/
+│
+├── backend/
+│   ├── app/
+│   │   └── main.py
+│   ├── tests/
+│   │   └── test_api.py
+│   ├── Dockerfile
+│   └── requirements.txt
+│
+├── docs/
+│   └── openapi.yaml
+│
+├── postman/
+│   └── ai-gateway.postman_collection.json
+│
+├── scripts/
+│   ├── deploy.py
+│   ├── make_jwt.py
+│   └── test_client.py
+│
+├── .github/
+│   └── workflows/
+│       └── ci-cd.yml
+│
+├── docker-compose.yml
+├── .env.example
+├── .gitignore
+└── README.md
+```
+
+## Run Locally
+
+The FastAPI backend can be executed locally using Docker without requiring a Google Cloud account or an Apigee subscription.
+
+### Prerequisites
+
+- Python 3.10+
+- Docker Desktop
+- Git
+
+### Step 1: Clone the repository
+
+```bash
+git clone https://github.com/Hariniiib/apigee-ai-gateway.git
+cd apigee-ai-gateway
+```
+
+### Step 2: Start the backend
+
+```bash
+docker compose up --build -d
+```
+
+### Step 3: Test the API
+
+```bash
+python scripts/test_client.py local
+```
+
+The test client supports local mock and custom provider testing. Gemini requires a valid API key.
+
+### Step 4: Access API documentation
+
+Open the following URL in your browser:
+
+http://localhost:8080/docs
+
+### Step 5: Check backend health
+
+```http
+GET http://localhost:8080/health
+```
+
+Expected response:
+
+```json
+{
+  "status": "ok"
+}
+```
+
+### Gemini Configuration
+
+To use Gemini, create a local `.env` file based on `.env.example` and configure your API key.
+
+```env
+BACKEND_KEY=local-dev-key
+GEMINI_API_KEY=YOUR_GEMINI_API_KEY
+GEMINI_MODEL=gemini-3.8-flash
+```
+
+Restart the backend:
+
+```bash
+docker compose up -d
+```
+
+**Security:** Never commit `.env`, API keys, JWT secrets, or other credentials to GitHub.
+
+## Testing and Validation
+
+The following backend functionality has been tested locally:
+
+| Test | Result |
+|---|---|
+| Backend health endpoint | Passed |
+| Direct backend access protection | Passed |
+| Mock provider | Passed |
+| Custom provider | Passed |
+| Invalid provider handling | Passed |
+| Docker-based backend startup | Passed |
+| Swagger API documentation | Verified |
+
+Gemini integration requires an API key.
+
+**Important:** Local backend testing does not establish that Apigee policies or Google Cloud deployment work at runtime. Those require deployment to an Apigee environment and separate integration testing.
+
+## Postman API Testing
+
+A Postman collection is included:
+
+`postman/ai-gateway.postman_collection.json`
+
+It provides a starting point for testing gateway API operations.
+
+The project also includes:
+
+- JWT generation utility.
+- API authentication examples.
+- Request and response testing.
+- Gateway endpoint configurations.
 
 ## CI/CD
-Tests and Docker build run on every push. Deploy is manual from main and needs Workload Identity
-Federation plus the secrets and variables named in `.github/workflows/ci-cd.yml`.
-Deploy Cloud Run once by hand first so its environment variables exist.
 
-## Interview talking points
-Why three auth methods; spike arrest (smooths bursts) vs quota (allowance per period);
-why the backend rejects direct calls; why secrets live in an encrypted KVM.
-Next steps: token-based LLM quotas, Model Armor, semantic caching, an AI agent client.
+GitHub Actions workflow is included under:
+
+`.github/workflows/ci-cd.yml`
+
+The workflow is designed to support automated testing and Docker image builds.
+
+Cloud deployment is configured as a separate manual workflow requiring appropriate Google Cloud credentials and Workload Identity Federation configuration.
+
+## Deployment Architecture
+
+The intended cloud deployment uses:
+
+- Google Apigee X for API management.
+- Google Cloud Run for hosting the FastAPI backend.
+- Google Gemini or external LLM services for AI inference.
+- Apigee encrypted KVM for gateway secrets.
+
+The repository includes deployment automation in:
+
+`scripts/deploy.py`
+
+**Deployment status:** Cloud deployment has not been performed. The deployment script and Apigee configurations are provided as implementation artifacts and require validation in a provisioned Apigee X environment. Cloud deployment may incur charges.
+
+## Monitoring and Observability
+
+The planned cloud deployment supports monitoring through:
+
+- Apigee Analytics for API traffic, errors, and latency.
+- Apigee Debug sessions for policy-level troubleshooting.
+- Cloud Run logs for backend request processing.
+- Request IDs for tracing API requests.
+
+## Engineering Concepts Demonstrated
+
+This project explores practical API management and backend engineering concepts:
+
+1. API gateway architecture and centralized API access.
+2. Authentication and authorization mechanisms.
+3. API traffic management using quotas and spike arrest.
+4. Secure backend credential handling.
+5. API request validation and transformation.
+6. REST API development using FastAPI.
+7. Docker-based application deployment.
+8. Multi-provider LLM integration.
+9. Automated testing and CI/CD workflow design.
+
+## Future Enhancements
+
+- Deploy and validate the gateway on Apigee X.
+- Integrate Google Cloud Secret Manager.
+- Implement token-based LLM usage tracking.
+- Add centralized logging and monitoring.
+- Introduce semantic caching for repeated AI requests.
+- Integrate Google Model Armor.
+- Add automated Apigee policy integration tests.
+- Implement more advanced AI gateway governance features.
+
+## Author
+
+Harini B
+
+B.Tech Computer Science Graduate | 2026
+
+GitHub: https://github.com/Hariniiib
+
+LinkedIn: https://linkedin.com/in/hariniiib96
+
+---
+
+*Developed as a hands-on project to explore enterprise API management, secure API gateway design, backend engineering, and AI service integration.*
